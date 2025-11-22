@@ -128,4 +128,8 @@ public class GrafoAmistad {
 
         return new BFSResultado(dist, tiempoTotal, visitados, exploradas);
     }
+    public java.util.List<Integer>[] getAdyacencia() {
+    return adj;
+}
+
 }

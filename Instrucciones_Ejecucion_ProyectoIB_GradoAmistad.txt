@@ -1,0 +1,112 @@
+PROYECTO IB - GRADO DE AMISTAD USANDO BFS
+Carrera: Ingeniería en Software
+Asignatura: Estructuras de Datos y Algoritmos II
+Autor: Leonel Morales, Grupo 10 
+Fecha: 25/11/2025
+
+1. REQUISITOS
+
+- Java SE 17 instalado.
+- Compilador y runtime disponibles en la variable de entorno PATH.
+- (Opcional) Visual Studio Code con:
+  - "Extension Pack for Java" instalada.
+
+2. ESTRUCTURA DEL PROYECTO
+
+Carpeta raíz del proyecto:
+- src/
+  - bfsamistad/
+    - GrafoAmistad.java
+    - BFSResultado.java
+    - PanelGrafo.java
+    - VentanaBFSAmistad.java   (clase principal con método main)
+- bin/         (se genera al compilar)
+- .vscode/     (configuración de VS Code)
+- .gitignore   (configuración de Git)
+- Instrucciones_Ejecucion_ProyectoIB_GradoAmistad.txt  (este archivo)
+
+3. COMPILACIÓN DESDE CONSOLA (OPCIONAL)
+
+Ubicarse en la carpeta raíz del proyecto, donde está la carpeta src.
+
+Compilar todos los archivos Java en la carpeta bin:
+
+    javac -d bin src/bfsamistad/*.java
+
+Esto creará los archivos .class dentro de la carpeta bin/bfsamistad.
+
+4. EJECUCIÓN DESDE CONSOLA
+
+Desde la carpeta raíz del proyecto, ejecutar:
+
+    java -cp bin bfsamistad.VentanaBFSAmistad
+
+Se abrirá la interfaz gráfica del proyecto.
+
+5. EJECUCIÓN DESDE VISUAL STUDIO CODE (OPCIONAL)
+
+1. Abrir la carpeta del proyecto en Visual Studio Code.
+2. Asegurarse de tener instalada la extensión "Extension Pack for Java".
+3. En el explorador de archivos, abrir:
+       src/bfsamistad/VentanaBFSAmistad.java
+4. Hacer clic en el botón "Run" (triángulo verde) en la parte superior del editor,
+   o clic derecho dentro del archivo y seleccionar "Run Java".
+
+6. USO DE LA APLICACIÓN
+
+1. Ingresar el valor en "Número de personas".
+   - Ejemplo: 6 (los vértices serán 0,1,2,3,4,5).
+
+2. En el área "Amistades (u v por línea)", escribir una amistad por línea:
+   - Cada línea tiene dos enteros u y v separados por espacio.
+   - Ejemplo:
+        0 1
+        0 2
+        1 3
+        3 4
+        4 5
+
+3. Hacer clic en el botón "Crear grafo".
+   - Se inicializa el grafo con la cantidad de personas indicada.
+
+4. Hacer clic en el botón "Cargar amistades".
+   - Se agregan al grafo todas las amistades escritas en el área de texto.
+   - Se actualiza la pestaña "Texto" con la lista de adyacencia.
+
+5. Ingresar la "Persona origen".
+   - Por ejemplo: 0
+
+6. Hacer clic en "Calcular grado de amistad".
+   - El programa ejecuta BFS desde la persona origen.
+   - Se muestran:
+     - El grado de amistad (distancia en saltos) hacia cada persona.
+     - Las personas no alcanzables se marcan como "no alcanzable".
+     - El tiempo de ejecución en milisegundos.
+     - El número de vértices visitados.
+     - El número de vecinos explorados.
+
+7. INTERPRETACIÓN DE RESULTADOS
+
+- "Grado de amistad desde X":
+   - Indica cuántos saltos de amistad (aristas) hay desde la persona X
+     hasta cada persona del grafo.
+
+- Ejemplo:
+     Persona 0 -> 0
+     Persona 1 -> 1
+     Persona 2 -> 2
+     Persona 3 -> no alcanzable
+
+  Significa:
+  - Persona 0 es el origen (0 saltos).
+  - Persona 1 es amigo directo (1 salto).
+  - Persona 2 está a dos saltos (amigo de un amigo).
+  - Persona 3 no está conectada al origen por ninguna cadena de amistades.
+
+8. NOTAS
+
+- El grafo se considera no dirigido: la amistad entre u y v es bidireccional.
+- La pestaña "Gráfico" muestra una representación visual del grafo:
+  - El origen se resalta en verde.
+  - Las personas alcanzables se muestran en amarillo.
+  - Las personas no alcanzables se muestran en gris.

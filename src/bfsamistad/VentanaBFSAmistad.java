@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.Color;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -23,6 +24,7 @@ import javax.swing.SwingUtilities;
 public class VentanaBFSAmistad extends JFrame {
 
     private JTextField txtNumPersonas;
+    private PanelGrafo panelDibujo;
     private JTextArea txtAmistades;
     private JTextArea txtGrafo;
     private JTextField txtOrigen;
@@ -43,76 +45,181 @@ public class VentanaBFSAmistad extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
 
+        // ===== PALETA DARK (negros y grises) =====
+        Color fondoVentana = new Color(15, 15, 15);
+        Color fondoPanel   = new Color(32, 32, 32);
+        Color fondoCampo   = new Color(24, 24, 24);
+        Color textoClaro   = new Color(230, 230, 230);
+        Color textoSuave   = new Color(190, 190, 190);
+        Color botonFondo   = new Color(60, 60, 60);
+        Color botonBorde   = new Color(90, 90, 90);
+
+        getContentPane().setBackground(fondoVentana);
+
+        // =========================
         // Panel izquierdo: configuración del grafo
+        // =========================
         JPanel panelIzquierdo = new JPanel(new BorderLayout(5, 5));
+        panelIzquierdo.setBackground(fondoVentana);
+
         JPanel panelConfig = new JPanel(new GridLayout(0, 1, 5, 5));
+        panelConfig.setBackground(fondoPanel);
+        panelConfig.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         JLabel lblTituloConfig = new JLabel("Configuración del grafo");
         lblTituloConfig.setFont(lblTituloConfig.getFont().deriveFont(14f));
+        lblTituloConfig.setForeground(textoClaro);
 
-        panelConfig.add(new JLabel("Número de personas:"));
+        JLabel lblNumPersonas = new JLabel("Número de personas:");
+        lblNumPersonas.setForeground(textoSuave);
+
         txtNumPersonas = new JTextField();
-        panelConfig.add(txtNumPersonas);
+        txtNumPersonas.setBackground(fondoCampo);
+        txtNumPersonas.setForeground(textoClaro);
+        txtNumPersonas.setCaretColor(textoClaro);
+        txtNumPersonas.setBorder(BorderFactory.createLineBorder(botonBorde));
+        txtNumPersonas.setPreferredSize(new Dimension(80, 24)); // un poco más pequeña
 
-        panelConfig.add(new JLabel("Amistades (u v por línea):"));
-        txtAmistades = new JTextArea(8, 15);
+        JLabel lblAmistades = new JLabel("Amistades (u v por línea):");
+        lblAmistades.setForeground(textoSuave);
+
+        // Área de amistades MÁS GRANDE
+        txtAmistades = new JTextArea(12, 22); // más filas y columnas
         txtAmistades.setText("0 1\n0 2\n1 3\n3 4\n4 5");
-        JScrollPane scrollAmistades = new JScrollPane(txtAmistades);
-        panelConfig.add(scrollAmistades);
+        txtAmistades.setBackground(fondoCampo);
+        txtAmistades.setForeground(textoClaro);
+        txtAmistades.setCaretColor(textoClaro);
+        txtAmistades.setBorder(BorderFactory.createLineBorder(botonBorde));
 
+        JScrollPane scrollAmistades = new JScrollPane(txtAmistades);
+        scrollAmistades.setPreferredSize(new Dimension(230, 210)); // más ancho y alto
+
+        // Botones (se usarán en el panel derecho, pero los creamos aquí)
         btnCrearGrafo = new JButton("Crear grafo");
         btnCargarAmistades = new JButton("Cargar amistades");
-        panelConfig.add(btnCrearGrafo);
-        panelConfig.add(btnCargarAmistades);
+        btnEjecutarBFS = new JButton("Calcular grado de amistad");
+
+        Dimension tamBoton = new Dimension(180, 32);
+        JButton[] todosBotones = { btnCrearGrafo, btnCargarAmistades, btnEjecutarBFS };
+        for (JButton b : todosBotones) {
+            b.setPreferredSize(tamBoton);
+            b.setBackground(botonFondo);
+            b.setForeground(textoClaro);
+            b.setFocusPainted(false);
+            b.setBorder(BorderFactory.createLineBorder(botonBorde));
+        }
+
+        panelConfig.add(lblNumPersonas);
+        panelConfig.add(txtNumPersonas);
+        panelConfig.add(lblAmistades);
+        panelConfig.add(scrollAmistades);
 
         panelIzquierdo.add(lblTituloConfig, BorderLayout.NORTH);
         panelIzquierdo.add(panelConfig, BorderLayout.CENTER);
         panelIzquierdo.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        // Panel central: lista de adyacencia
+        // =========================
+        // Panel central: lista de adyacencia + dibujo
+        // =========================
         JPanel panelCentro = new JPanel(new BorderLayout(5, 5));
+        panelCentro.setBackground(fondoVentana);
+
         JLabel lblTituloGrafo = new JLabel("Lista de amistades (grafo):");
         lblTituloGrafo.setFont(lblTituloGrafo.getFont().deriveFont(14f));
+        lblTituloGrafo.setForeground(textoClaro);
 
+        // Texto
         txtGrafo = new JTextArea(15, 30);
         txtGrafo.setEditable(false);
+        txtGrafo.setBackground(fondoCampo);
+        txtGrafo.setForeground(textoClaro);
+        txtGrafo.setBorder(BorderFactory.createLineBorder(botonBorde));
         JScrollPane scrollGrafo = new JScrollPane(txtGrafo);
 
+        // Panel gráfico
+        panelDibujo = new PanelGrafo();
+        panelDibujo.setBackground(fondoPanel);
+
+        // Pestañas
+        javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
+        tabs.addTab("Texto", scrollGrafo);
+        tabs.addTab("Gráfico", panelDibujo);
+        tabs.setBackground(fondoPanel);
+        tabs.setForeground(textoClaro);
+
         panelCentro.add(lblTituloGrafo, BorderLayout.NORTH);
-        panelCentro.add(scrollGrafo, BorderLayout.CENTER);
+        panelCentro.add(tabs, BorderLayout.CENTER);
         panelCentro.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        // Panel derecho: ejecución BFS
+        // =========================
+        // Panel derecho: acciones + BFS
+        // =========================
         JPanel panelDerecho = new JPanel(new BorderLayout(5, 5));
+        panelDerecho.setBackground(fondoVentana);
+
         JPanel panelBFS = new JPanel(new GridLayout(0, 1, 5, 5));
+        panelBFS.setBackground(fondoPanel);
+        panelBFS.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JLabel lblTituloBFS = new JLabel("BFS - Grado de amistad");
+        JLabel lblTituloBFS = new JLabel("Acciones y BFS");
         lblTituloBFS.setFont(lblTituloBFS.getFont().deriveFont(14f));
+        lblTituloBFS.setForeground(textoClaro);
 
-        panelBFS.add(new JLabel("Persona origen:"));
+        // Subtítulo para acciones de grafo
+        JLabel lblAcciones = new JLabel("Acciones sobre el grafo:");
+        lblAcciones.setForeground(textoSuave);
+
+        JLabel lblOrigen = new JLabel("Persona origen:");
+        lblOrigen.setForeground(textoSuave);
+
         txtOrigen = new JTextField();
-        panelBFS.add(txtOrigen);
+        txtOrigen.setBackground(fondoCampo);
+        txtOrigen.setForeground(textoClaro);
+        txtOrigen.setCaretColor(textoClaro);
+        txtOrigen.setBorder(BorderFactory.createLineBorder(botonBorde));
 
-        btnEjecutarBFS = new JButton("Calcular grado de amistad");
+        // Orden en el panel derecho:
+        //  - Crear grafo
+        //  - Cargar amistades
+        //  - Persona origen
+        //  - Calcular BFS
+        panelBFS.add(lblAcciones);
+        panelBFS.add(btnCrearGrafo);
+        panelBFS.add(btnCargarAmistades);
+        panelBFS.add(lblOrigen);
+        panelBFS.add(txtOrigen);
         panelBFS.add(btnEjecutarBFS);
 
         panelDerecho.add(lblTituloBFS, BorderLayout.NORTH);
         panelDerecho.add(panelBFS, BorderLayout.CENTER);
         panelDerecho.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
+        // =========================
         // Panel inferior: resultados y coste computacional
+        // =========================
         JPanel panelInferior = new JPanel(new BorderLayout(5, 5));
+        panelInferior.setBackground(fondoVentana);
         JLabel lblTituloResultados = new JLabel("Resultados de BFS:");
         lblTituloResultados.setFont(lblTituloResultados.getFont().deriveFont(14f));
+        lblTituloResultados.setForeground(textoClaro);
 
         txtResultados = new JTextArea(6, 80);
         txtResultados.setEditable(false);
+        txtResultados.setBackground(fondoCampo);
+        txtResultados.setForeground(textoClaro);
+        txtResultados.setBorder(BorderFactory.createLineBorder(botonBorde));
         JScrollPane scrollResultados = new JScrollPane(txtResultados);
 
         JPanel panelCoste = new JPanel(new GridLayout(1, 3, 10, 5));
+        panelCoste.setBackground(fondoVentana);
         lblTiempo = new JLabel("Tiempo: -");
         lblVisitados = new JLabel("Visitados: -");
         lblExploradas = new JLabel("Exploradas: -");
+
+        lblTiempo.setForeground(textoSuave);
+        lblVisitados.setForeground(textoSuave);
+        lblExploradas.setForeground(textoSuave);
+
         panelCoste.add(lblTiempo);
         panelCoste.add(lblVisitados);
         panelCoste.add(lblExploradas);
@@ -122,12 +229,15 @@ public class VentanaBFSAmistad extends JFrame {
         panelInferior.add(panelCoste, BorderLayout.SOUTH);
         panelInferior.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
+        // =========================
+        // Añadir todo al frame
+        // =========================
         add(panelIzquierdo, BorderLayout.WEST);
         add(panelCentro, BorderLayout.CENTER);
         add(panelDerecho, BorderLayout.EAST);
         add(panelInferior, BorderLayout.SOUTH);
 
-        setPreferredSize(new Dimension(1000, 600));
+        setPreferredSize(new Dimension(1050, 600));
         pack();
         setLocationRelativeTo(null); // centrar
 
@@ -172,6 +282,9 @@ public class VentanaBFSAmistad extends JFrame {
             }
 
             grafo = new GrafoAmistad(n);
+            if (panelDibujo != null) {
+                panelDibujo.setGrafo(grafo, null);  // sin distancias todavía
+            }
 
             txtGrafo.setText("Grafo creado con " + n + " personas (índices 0.." + (n - 1) + ").");
             txtResultados.setText("");
@@ -217,6 +330,9 @@ public class VentanaBFSAmistad extends JFrame {
         }
 
         txtGrafo.setText(grafo.toListaAdyacenciaComoTexto());
+        if (panelDibujo != null) {
+            panelDibujo.setGrafo(grafo, null);  // grafo con aristas, sin distancias
+        }
     }
 
     private void ejecutarBFS() {
@@ -255,6 +371,9 @@ public class VentanaBFSAmistad extends JFrame {
             }
 
             txtResultados.setText(sb.toString());
+            if (panelDibujo != null) {
+                panelDibujo.setGrafo(grafo, dist); // ahora con distancias para colorear
+            }
 
             lblTiempo.setText(String.format("Tiempo: %.4f ms", res.getTiempoMilis()));
             lblVisitados.setText("Visitados: " + res.getVisitados());
@@ -273,3 +392,4 @@ public class VentanaBFSAmistad extends JFrame {
         SwingUtilities.invokeLater(() -> new VentanaBFSAmistad().setVisible(true));
     }
 }
+
