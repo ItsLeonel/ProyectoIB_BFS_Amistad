@@ -2,6 +2,7 @@ package bfsamistad;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
@@ -128,8 +129,24 @@ public class GrafoAmistad {
 
         return new BFSResultado(dist, tiempoTotal, visitados, exploradas);
     }
-    public java.util.List<Integer>[] getAdyacencia() {
-    return adj;
-}
 
+    /**
+     * NUEVO: devuelve la lista de vecinos (amistades) de una persona u.
+     * Lo usamos en PanelGrafo para dibujar las aristas.
+     */
+    public List<Integer> getVecinos(int u) {
+        if (!esIndiceValido(u)) {
+            // índice inválido → lista vacía para evitar NullPointerException
+            return Collections.emptyList();
+        }
+        return adj[u];
+    }
+
+    /**
+     * Devuelve la estructura completa de adyacencia por si la necesitas
+     * en otras partes del proyecto.
+     */
+    public List<Integer>[] getAdyacencia() {
+        return adj;
+    }
 }

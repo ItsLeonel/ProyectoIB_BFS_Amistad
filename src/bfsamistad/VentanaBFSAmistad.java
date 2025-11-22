@@ -17,6 +17,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Interfaz gráfica en Swing para el proyecto de grado de amistad (BFS).
@@ -28,7 +30,11 @@ public class VentanaBFSAmistad extends JFrame {
     private JTextArea txtAmistades;
     private JTextArea txtGrafo;
     private JTextField txtOrigen;
-    private JTextArea txtResultados;
+
+    // NUEVO: tabla para resultados
+    private JTable tablaResultados;
+    private DefaultTableModel modeloResultados;
+
     private JLabel lblTiempo;
     private JLabel lblVisitados;
     private JLabel lblExploradas;
@@ -78,9 +84,9 @@ public class VentanaBFSAmistad extends JFrame {
         txtNumPersonas.setForeground(textoClaro);
         txtNumPersonas.setCaretColor(textoClaro);
         txtNumPersonas.setBorder(BorderFactory.createLineBorder(botonBorde));
-        txtNumPersonas.setPreferredSize(new Dimension(80, 24)); // un poco más pequeña
+        txtNumPersonas.setPreferredSize(new Dimension(10, 5)); // un poco más pequeña
 
-        JLabel lblAmistades = new JLabel("Amistades (u v por línea):");
+        JLabel lblAmistades = new JLabel("Amistades:");
         lblAmistades.setForeground(textoSuave);
 
         // Área de amistades MÁS GRANDE
@@ -116,7 +122,7 @@ public class VentanaBFSAmistad extends JFrame {
 
         panelIzquierdo.add(lblTituloConfig, BorderLayout.NORTH);
         panelIzquierdo.add(panelConfig, BorderLayout.CENTER);
-        panelIzquierdo.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        panelIzquierdo.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         // =========================
         // Panel central: lista de adyacencia + dibujo
@@ -142,7 +148,7 @@ public class VentanaBFSAmistad extends JFrame {
 
         // Pestañas
         javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
-        tabs.addTab("Texto", scrollGrafo);
+        tabs.addTab("Lista de Adyacencia", scrollGrafo);
         tabs.addTab("Gráfico", panelDibujo);
         tabs.setBackground(fondoPanel);
         tabs.setForeground(textoClaro);
@@ -195,20 +201,36 @@ public class VentanaBFSAmistad extends JFrame {
         panelDerecho.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
         // =========================
-        // Panel inferior: resultados y coste computacional
-        // =========================
+        // Panel inferior: resultados en TABLA + coste computacional
+        
         JPanel panelInferior = new JPanel(new BorderLayout(5, 5));
         panelInferior.setBackground(fondoVentana);
+
+        // altura preferida más pequeña para todo el panel inferior
+        panelInferior.setPreferredSize(new Dimension(0, 160)); // antes ocupaba mucho más
+
         JLabel lblTituloResultados = new JLabel("Resultados de BFS:");
-        lblTituloResultados.setFont(lblTituloResultados.getFont().deriveFont(14f));
+        lblTituloResultados.setFont(lblTituloResultados.getFont().deriveFont(15f));
         lblTituloResultados.setForeground(textoClaro);
 
-        txtResultados = new JTextArea(6, 80);
-        txtResultados.setEditable(false);
-        txtResultados.setBackground(fondoCampo);
-        txtResultados.setForeground(textoClaro);
-        txtResultados.setBorder(BorderFactory.createLineBorder(botonBorde));
-        JScrollPane scrollResultados = new JScrollPane(txtResultados);
+        // --- tabla de resultados ---
+        String[] columnas = {"Persona", "Grado de amistad"};
+        modeloResultados = new DefaultTableModel(columnas, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+        return false;
+        }
+        };
+        tablaResultados = new JTable(modeloResultados);
+        tablaResultados.setBackground(fondoCampo);
+        tablaResultados.setForeground(textoClaro);
+        tablaResultados.setGridColor(new Color(70, 70, 70));
+        tablaResultados.getTableHeader().setBackground(new Color(45, 45, 45));
+        tablaResultados.getTableHeader().setForeground(textoClaro);
+
+        JScrollPane scrollTabla = new JScrollPane(tablaResultados);
+        // <<< aquí controlas lo “alta” que es la tabla >>>
+        scrollTabla.setPreferredSize(new Dimension(0, 90));   // prueba 80–120 hasta que te guste
 
         JPanel panelCoste = new JPanel(new GridLayout(1, 3, 10, 5));
         panelCoste.setBackground(fondoVentana);
@@ -225,7 +247,7 @@ public class VentanaBFSAmistad extends JFrame {
         panelCoste.add(lblExploradas);
 
         panelInferior.add(lblTituloResultados, BorderLayout.NORTH);
-        panelInferior.add(scrollResultados, BorderLayout.CENTER);
+        panelInferior.add(scrollTabla, BorderLayout.CENTER);
         panelInferior.add(panelCoste, BorderLayout.SOUTH);
         panelInferior.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -287,7 +309,9 @@ public class VentanaBFSAmistad extends JFrame {
             }
 
             txtGrafo.setText("Grafo creado con " + n + " personas (índices 0.." + (n - 1) + ").");
-            txtResultados.setText("");
+
+            // limpiar resultados
+            modeloResultados.setRowCount(0);
             lblTiempo.setText("Tiempo: -");
             lblVisitados.setText("Visitados: -");
             lblExploradas.setText("Exploradas: -");
@@ -358,21 +382,20 @@ public class VentanaBFSAmistad extends JFrame {
             BFSResultado res = grafo.bfs(origen);
             int[] dist = res.getDist();
 
-            StringBuilder sb = new StringBuilder();
-            sb.append("Grado de amistad desde ").append(origen).append(":\n");
+            // Llenar tabla en lugar de texto
+            modeloResultados.setRowCount(0);
             for (int i = 0; i < dist.length; i++) {
-                sb.append("Persona ").append(i).append(" -> ");
+                String grado;
                 if (dist[i] == -1) {
-                    sb.append("no alcanzable");
+                    grado = "∞ (no alcanzable)";
                 } else {
-                    sb.append(dist[i]);
+                    grado = String.valueOf(dist[i]);
                 }
-                sb.append("\n");
+                modeloResultados.addRow(new Object[]{i, grado});
             }
 
-            txtResultados.setText(sb.toString());
             if (panelDibujo != null) {
-                panelDibujo.setGrafo(grafo, dist); // ahora con distancias para colorear
+            panelDibujo.setGrafo(grafo, dist, origen); // pasamos también el origen
             }
 
             lblTiempo.setText(String.format("Tiempo: %.4f ms", res.getTiempoMilis()));
@@ -392,4 +415,5 @@ public class VentanaBFSAmistad extends JFrame {
         SwingUtilities.invokeLater(() -> new VentanaBFSAmistad().setVisible(true));
     }
 }
+
 

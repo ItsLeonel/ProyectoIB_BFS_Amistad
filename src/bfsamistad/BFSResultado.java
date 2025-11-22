@@ -47,3 +47,13 @@ public class BFSResultado {
         return tiempoNano / 1_000_000.0;
     }
 }
+
+
+
+
+
+
+
+
+
+
